@@ -1,0 +1,17 @@
+{
+  "name": "customer-trends-analysis-dashboard",
+  "version": "1.0.0",
+  "description": "Interactive Portfolio Dashboard for Customer Shopping Behavior Analysis",
+  "main": "dashboard/index.html",
+  "scripts": {
+    "dev": "npx -y live-server dashboard --port=3000"
+  },
+  "keywords": [
+    "data-analytics",
+    "dashboard",
+    "sql",
+    "chartjs"
+  ],
+  "author": "Portfolio",
+  "license": "MIT"
+}

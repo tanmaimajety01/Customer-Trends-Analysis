@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Insights Engine</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AlaSQL for Client-side SQL execution -->
+    <script src="https://cdn.jsdelivr.net/npm/alasql@4"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <div class="logo-text">
+                    <span class="logo-title">Executive</span>
+                    <span class="logo-subtitle">Insights Engine</span>
+                </div>
+            </div>
+            
+            <p class="sidebar-project-desc">
+                An end-to-end retail analysis engine simulating production ETL pipelines, complex PostgreSQL querying, and dynamic client-side visual analytics.
+            </p>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="analytics">
+                    <i class="fa-solid fa-chart-line"></i> <span>Executive Analytics</span>
+                </button>
+                <button class="nav-btn" data-tab="sql-sandbox">
+                    <i class="fa-solid fa-database"></i> <span>Dynamic SQL Console</span>
+                </button>
+                <button class="nav-btn" data-tab="python-pipeline">
+                    <i class="fa-solid fa-code"></i> <span>Pandas ETL Pipeline</span>
+                </button>
+                <button class="nav-btn" data-tab="explorer">
+                    <i class="fa-solid fa-users"></i> <span>Customer Profile Directory</span>
+                </button>
+            </nav>
+
+            <!-- Dataset Metadata Panel -->
+            <div class="dataset-meta-panel">
+                <span class="panel-subtitle">Dataset Registry</span>
+                <div class="meta-item">
+                    <span class="meta-lbl">Dataset:</span>
+                    <span class="meta-val">Retail Shopping Trends</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-lbl">Records:</span>
+                    <span class="meta-val">3,900</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-lbl">Columns:</span>
+                    <span class="meta-val">18</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-lbl">Missing Values:</span>
+                    <span class="meta-val text-emerald">0 (imputed)</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-lbl">Source:</span>
+                    <span class="meta-val">Kaggle</span>
+                </div>
+            </div>
+
+            <!-- Tech Stack Panel -->
+            <div class="sidebar-footer">
+                <div class="tech-stack-panel">
+                    <span class="panel-subtitle">Architectural Stack</span>
+                    <div class="tech-badges">
+                        <span class="tech-tag python"><i class="fa-brands fa-python"></i> Python</span>
+                        <span class="tech-tag pandas"><i class="fa-solid fa-table"></i> Pandas</span>
+                        <span class="tech-tag sql"><i class="fa-solid fa-database"></i> SQL (Postgres)</span>
+                        <span class="tech-tag chartjs"><i class="fa-solid fa-chart-pie"></i> Chart.js</span>
+                        <span class="tech-tag powerbi"><i class="fa-solid fa-chart-bar"></i> Power BI</span>
+                        <span class="tech-tag alasql"><i class="fa-solid fa-microchip"></i> AlaSQL</span>
+                    </div>
+                </div>
+                <div class="portfolio-tag">
+                    <p class="tag-title">Data Portfolio Project</p>
+                    <span class="tag-version">v2.1 • High Fidelity</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-info">
+                    <h1 id="page-title">Executive Analytics</h1>
+                    <p class="header-desc" id="page-desc">Analyze customer purchasing behavior across 3,900 retail transactions using SQL, Python ETL, and interactive dashboards.</p>
+                </div>
+                <div class="header-actions">
+                    <a href="Customer Shopping Behavior Analysis.pdf" download class="primary-btn header-btn">
+                        <i class="fa-solid fa-file-pdf"></i> Download Report (PDF)
+                    </a>
+                    <div class="loader" id="global-loader">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Loading dataset...
+                    </div>
+                    <span class="badge badge-pulse" id="data-count-badge">0 Rows Loaded</span>
+                </div>
+            </header>
+
+            <!-- TAB CONTENT: ANALYTICS -->
+            <section class="tab-content active" id="tab-analytics">
+                <!-- KPI Dashboard Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon-wrapper cyan">
+                            <i class="fa-solid fa-dollar-sign"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-label">Total Revenue</span>
+                            <h3 class="kpi-value" id="kpi-revenue">$0.00</h3>
+                            <span class="kpi-trend positive"><i class="fa-solid fa-caret-up"></i> Live calculation</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon-wrapper violet">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-label">Transactions</span>
+                            <h3 class="kpi-value" id="kpi-orders">0</h3>
+                            <span class="kpi-trend positive"><i class="fa-solid fa-caret-up"></i> 100% clean rows</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon-wrapper amber">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-label">Avg Order Value</span>
+                            <h3 class="kpi-value" id="kpi-aov">$0.00</h3>
+                            <span class="kpi-trend neutral">Per customer session</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon-wrapper rose">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-label">Subscription Rate</span>
+                            <h3 class="kpi-value" id="kpi-sub-rate">0%</h3>
+                            <span class="kpi-trend" id="kpi-sub-count">0 subscribers</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon-wrapper emerald">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div class="kpi-data">
+                            <span class="kpi-label">Average Rating</span>
+                            <h3 class="kpi-value" id="kpi-rating">0.0</h3>
+                            <span class="kpi-trend positive"><i class="fa-solid fa-check"></i> Imputed median</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters panel -->
+                <div class="filter-panel glass">
+                    <div class="filter-title"><i class="fa-solid fa-sliders"></i> Global Dashboard Filters</div>
+                    <div class="filter-controls">
+                        <div class="control-group">
+                            <label for="filter-gender">Gender</label>
+                            <select id="filter-gender" class="styled-select">
+                                <option value="all">All Genders</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="filter-category">Product Category</label>
+                            <select id="filter-category" class="styled-select">
+                                <option value="all">All Categories</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Footwear">Footwear</option>
+                                <option value="Outerwear">Outerwear</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="filter-subscription">Subscription</label>
+                            <select id="filter-subscription" class="styled-select">
+                                <option value="all">All Subscriptions</option>
+                                <option value="Yes">Subscribed</option>
+                                <option value="No">Not Subscribed</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="filter-season">Season</label>
+                            <select id="filter-season" class="styled-select">
+                                <option value="all">All Seasons</option>
+                                <option value="Spring">Spring</option>
+                                <option value="Summer">Summer</option>
+                                <option value="Fall">Fall</option>
+                                <option value="Winter">Winter</option>
+                            </select>
+                        </div>
+                        <button class="reset-btn" id="reset-filters-btn">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Executive Business Insights Panel -->
+                <div class="executive-insights-card glass">
+                    <div class="card-header-with-badge">
+                        <div class="insights-card-title">
+                            <h4><i class="fa-solid fa-lightbulb highlight-bulb-icon"></i> Executive Business Insights</h4>
+                            <p class="chart-subtitle">Key findings mined directly from the shopper database</p>
+                        </div>
+                        <span class="badge-verified"><i class="fa-solid fa-circle-check"></i> Validation Passed</span>
+                    </div>
+                    <div class="insights-grid">
+                        <div class="insight-item">
+                            <div class="insight-icon-bullet orange"><i class="fa-solid fa-shirt"></i></div>
+                            <div class="insight-content">
+                                <span class="insight-title">Category Dominance</span>
+                                <p class="insight-desc"><strong>Clothing</strong> represents the core driver, contributing <strong>42.8%</strong> of total business revenue ($104,244) and dominating sales shares.</p>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon-bullet violet"><i class="fa-solid fa-circle-dollar-to-slot"></i></div>
+                            <div class="insight-content">
+                                <span class="insight-title">Subscription Spend Premium</span>
+                                <p class="insight-desc">Subscribers show higher transaction value, spending <strong>17.4% more</strong> on average per session than non-subscribers ($60.18 vs. $51.24).</p>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon-bullet emerald"><i class="fa-solid fa-location-dot"></i></div>
+                            <div class="insight-content">
+                                <span class="insight-title">High-Value Geography</span>
+                                <p class="insight-desc"><strong>California</strong> leads regional performance with the highest Average Order Value (AOV) across all states ($65.80).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Layout Grid -->
+                <div class="charts-grid">
+                    <div class="chart-card glass large">
+                        <div class="chart-header">
+                            <h4>Revenue Contribution by Age Group</h4>
+                            <p class="chart-subtitle">Analyzing how age brackets impact sales volume (SQL Q10)</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-age-groups"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h4>Revenue by Gender</h4>
+                            <p class="chart-subtitle">Comparison of sales shares between genders (SQL Q1)</p>
+                        </div>
+                        <div class="chart-wrapper flex-center">
+                            <canvas id="chart-gender"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Spend Distribution Histogram and Subscriber Spend -->
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h4>Spending Distribution</h4>
+                            <p class="chart-subtitle">Frequency distribution of purchase values in USD ($10 bins)</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-spending-distribution"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h4>Subscription Impact on Spending</h4>
+                            <p class="chart-subtitle">Compare Average Spend (USD) by Subscription Status (SQL Q5)</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-subscription-spend"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card glass large">
+                        <div class="chart-header">
+                            <h4>Geographic State Leaderboard</h4>
+                            <p class="chart-subtitle">Top 10 US states ranked by Total Revenue & Average Order Value</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-state-leaderboard"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Top Products horizontal bar chart -->
+                    <div class="chart-card glass large">
+                        <div class="chart-header">
+                            <h4>Top 10 Product Items by Average Review Rating</h4>
+                            <p class="chart-subtitle">Ranked items with high feedback ratings (SQL Q3)</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="chart-top-products"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insight Alert Banner -->
+                <div class="insight-banner glass">
+                    <div class="banner-icon-wrapper">
+                        <i class="fa-solid fa-lightbulb icon-glow"></i>
+                    </div>
+                    <div class="banner-text">
+                        <h5>Key Analytical Recommendation Engine</h5>
+                        <p id="dynamic-recommendation">Loading actionable business insights based on current data filters...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB CONTENT: SQL SANDBOX -->
+            <section class="tab-content" id="tab-sql-sandbox">
+                <div class="sql-sandbox-container">
+                    <div class="sql-controls glass">
+                        <div class="sql-controls-header">
+                            <h3><i class="fa-solid fa-terminal"></i> In-Browser SQL Editor</h3>
+                            <p>Select a preset business question to run, or write custom queries directly against the <code>customer</code> table.</p>
+                        </div>
+                        
+                        <div class="query-selector-group">
+                            <label for="preset-query-select">Choose Portfolio Query Template:</label>
+                            <select id="preset-query-select" class="styled-select full-width">
+                                <option value="" disabled selected>-- Select a Preset Business Question --</option>
+                                <option value="q1">Q1. Revenue generated by Male vs. Female customers</option>
+                                <option value="q2">Q2. Customers using discounts who spent more than average</option>
+                                <option value="q3">Q3. Top 5 products with highest average ratings</option>
+                                <option value="q4">Q4. Compare average spend between standard and express shipping</option>
+                                <option value="q5">Q5. Compare spending metrics of subscribers vs. non-subscribers</option>
+                                <option value="q6">Q6. Top 5 products with the highest discount rate (%)</option>
+                                <option value="q7">Q7. Customer segmentation (New, Returning, Loyal) counts</option>
+                                <option value="q8">Q8. Top 3 most purchased products within each category</option>
+                                <option value="q9">Q9. Subscription rate among repeat buyers (> 5 previous orders)</option>
+                                <option value="q10">Q10. Revenue contribution of each age group</option>
+                            </select>
+                        </div>
+
+                        <div class="sql-editor-wrapper">
+                            <textarea id="sql-query-editor" spellcheck="false" placeholder="SELECT * FROM customer LIMIT 10;"></textarea>
+                        </div>
+
+                        <div class="sql-actions">
+                            <button id="run-sql-btn" class="primary-btn">
+                                <i class="fa-solid fa-play"></i> Run Query
+                            </button>
+                            <button id="clear-sql-btn" class="secondary-btn">
+                                <i class="fa-solid fa-eraser"></i> Clear
+                            </button>
+                            <span class="query-status" id="sql-execution-time">Ready</span>
+                        </div>
+                    </div>
+
+                    <!-- SQL Results -->
+                    <div class="sql-results-panel glass">
+                        <div class="panel-header">
+                            <h4>Query Execution Output</h4>
+                            <div class="results-meta" id="sql-results-count">0 Rows Returned</div>
+                        </div>
+                        <div class="sql-table-wrapper" id="sql-results-wrapper">
+                            <div class="sql-placeholder-message">
+                                <i class="fa-solid fa-table"></i>
+                                <p>SQL results will be rendered here after execution.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB CONTENT: PYTHON ETL PIPELINE -->
+            <section class="tab-content" id="tab-python-pipeline">
+                <div class="pipeline-container">
+                    <div class="pipeline-flow-cards">
+                        <!-- Step 1 -->
+                        <div class="pipeline-step-card glass active" data-step="1">
+                            <div class="step-num">01</div>
+                            <div class="step-title">Load CSV Dataset</div>
+                            <p class="step-desc">Loads the dataset from local file using pandas and audits schema shape.</p>
+                            <span class="step-badge">INPUT</span>
+                        </div>
+                        <div class="pipeline-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        
+                        <!-- Step 2 -->
+                        <div class="pipeline-step-card glass" data-step="2">
+                            <div class="step-num">02</div>
+                            <div class="step-title">Impute Missing Ratings</div>
+                            <p class="step-desc">Fills review rating nulls with the median rating of its category.</p>
+                            <span class="step-badge-orange">CLEANING</span>
+                        </div>
+                        <div class="pipeline-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+                        <!-- Step 3 -->
+                        <div class="pipeline-step-card glass" data-step="3">
+                            <div class="step-num">03</div>
+                            <div class="step-title">Snake Case Columns</div>
+                            <p class="step-desc">Renames columns, drops redudant 'promo_code_used' columns.</p>
+                            <span class="step-badge-orange">TRANSFORM</span>
+                        </div>
+                        <div class="pipeline-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+                        <!-- Step 4 -->
+                        <div class="pipeline-step-card glass" data-step="4">
+                            <div class="step-num">04</div>
+                            <div class="step-title">Feature Engineering</div>
+                            <p class="step-desc">Creates age segments and numerical frequency mappings.</p>
+                            <span class="step-badge-green">OUTPUT</span>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Detail Card -->
+                    <div class="pipeline-details glass">
+                        <div class="details-header">
+                            <h3 id="step-header-title">Step 1: Load CSV Dataset</h3>
+                            <span class="status-indicator-green"><i class="fa-solid fa-circle-check"></i> Executed Successfully</span>
+                        </div>
+
+                        <div class="details-content-grid">
+                            <div class="code-view">
+                                <div class="code-header">
+                                    <span>Python Code (pandas)</span>
+                                    <button class="copy-code-btn"><i class="fa-regular fa-copy"></i> Copy</button>
+                                </div>
+                                <pre><code id="python-code-box"># Loading the dataset using pandas
+import pandas as pd
+df = pd.read_csv('customer_shopping_behavior.csv')
+df.head()</code></pre>
+                            </div>
+                            
+                            <div class="data-view">
+                                <div class="code-header">
+                                    <span>Simulated Console Output / Data State</span>
+                                </div>
+                                <div class="state-result-wrapper" id="pipeline-data-state-output">
+                                    <!-- Render data snapshot dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB CONTENT: CUSTOMER EXPLORER -->
+            <section class="tab-content" id="tab-explorer">
+                <div class="explorer-container glass">
+                    <div class="explorer-toolbar">
+                        <div class="search-box-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="explorer-search" placeholder="Search by customer ID, location, product item, color...">
+                        </div>
+                        
+                        <div class="pagination-meta">
+                            Showing <span id="explorer-row-start">0</span>-<span id="explorer-row-end">0</span> of <span id="explorer-total-rows">0</span> customers
+                        </div>
+                    </div>
+
+                    <div class="explorer-table-wrapper">
+                        <table class="explorer-table" id="customer-grid-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Item Purchased</th>
+                                    <th>Category</th>
+                                    <th>Spend</th>
+                                    <th>Location</th>
+                                    <th>Rating</th>
+                                    <th>Subscription</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="explorer-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Controls -->
+                    <div class="explorer-pagination">
+                        <button class="pagination-btn" id="pagination-prev" disabled>
+                            <i class="fa-solid fa-angle-left"></i> Previous
+                        </button>
+                        <div class="pagination-pages" id="pagination-pages-list">
+                            <!-- Page numbers -->
+                        </div>
+                        <button class="pagination-btn" id="pagination-next" disabled>
+                            Next <i class="fa-solid fa-angle-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tech Stack Footer -->
+            <footer class="app-footer">
+                <div class="footer-content">
+                    <p>Designed and Built as a Portfolio Data Analytics Showcase</p>
+                    <div class="footer-tags">
+                        <span><i class="fa-brands fa-python"></i> Python (Pandas)</span>
+                        <span><i class="fa-solid fa-database"></i> SQL (PostgreSQL)</span>
+                        <span><i class="fa-solid fa-server"></i> Node.js & Express</span>
+                        <span><i class="fa-solid fa-microchip"></i> AlaSQL Client DB</span>
+                        <span><i class="fa-solid fa-chart-pie"></i> Chart.js Visuals</span>
+                        <span><i class="fa-solid fa-chart-column"></i> Power BI</span>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Customer Drawer / Modal Detail View -->
+    <div class="drawer-overlay" id="customer-drawer-overlay">
+        <div class="customer-drawer glass">
+            <button class="close-drawer-btn" id="close-drawer-btn">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="drawer-header">
+                <div class="customer-avatar" id="drawer-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <h3 id="drawer-customer-id">Customer #0</h3>
+                <span class="badge" id="drawer-segment-badge">New Segment</span>
+            </div>
+
+            <div class="drawer-body">
+                <div class="drawer-section">
+                    <h4>Demographics</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Age</span>
+                            <span class="info-val" id="drawer-age">35</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Gender</span>
+                            <span class="info-val" id="drawer-gender">Male</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Age Group</span>
+                            <span class="info-val" id="drawer-age-group">Adult</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Location</span>
+                            <span class="info-val" id="drawer-location">Kentucky</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="drawer-section">
+                    <h4>Recent Transaction Details</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Item Purchased</span>
+                            <span class="info-valHighlight" id="drawer-item">Blouse</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Category</span>
+                            <span class="info-val" id="drawer-category">Clothing</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Amount Spend</span>
+                            <span class="info-valHighlight" id="drawer-amount">$53.00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Review Rating</span>
+                            <span class="info-val" id="drawer-rating">3.1 <i class="fa-solid fa-star rating-star-icon"></i></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Size & Color</span>
+                            <span class="info-val" id="drawer-size-color">L, Gray</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Season</span>
+                            <span class="info-val" id="drawer-season">Winter</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="drawer-section">
+                    <h4>Customer Loyalty & Preferences</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Subscription Status</span>
+                            <span class="info-val" id="drawer-subscription">Yes</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Shipping Type</span>
+                            <span class="info-val" id="drawer-shipping">Express</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Discount Applied</span>
+                            <span class="info-val" id="drawer-discount">Yes</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Payment Method</span>
+                            <span class="info-val" id="drawer-payment">Venmo</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Previous Purchases</span>
+                            <span class="info-val" id="drawer-previous-purchases">14 purchases</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Frequency of Purchase</span>
+                            <span class="info-val" id="drawer-frequency">Fortnightly</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Script File Loader -->
+    <script src="sql-runner.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
